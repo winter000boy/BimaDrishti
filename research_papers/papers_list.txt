@@ -1,0 +1,80 @@
+Project 13: Crop Insurance Claim Verification Using Satellite Images
+Top 5 related IEEE papers (checked 2026-10-16)
+=============================================================================
+
+1. A Framework to Assess Remote Sensing Algorithms for Satellite-Based Flood Index Insurance
+   M. Thomas, B. Tellman, D. E. Osgood, B. DeVries et al.
+   IEEE Journal of Selected Topics in Applied Earth Observations and Remote Sensing (JSTARS), 2023
+   DOI: 10.1109/JSTARS.2023.3244098   | Cited by: 47
+   URL: https://ieeexplore.ieee.org/document/10042166
+   Access: FREE (open access) - click "PDF" on the IEEE page
+   Why: Satellite flood insurance + Sentinel-1. Shows how to judge whether a satellite flood
+        algorithm is good enough to trigger insurance payouts. Shares an author (Tellman) with Sen1Floods11.
+
+2. Sen1Floods11: A Georeferenced Dataset to Train and Test Deep Learning Flood Algorithms for Sentinel-1
+   D. Bonafilia, B. Tellman, T. Anderson, E. Issenberg
+   IEEE/CVF CVPR Workshops (CVPRW), 2020
+   DOI: 10.1109/CVPRW50498.2020.00113   | Cited by: 272
+   URL: https://ieeexplore.ieee.org/document/9150760  (IEEE)
+        https://openaccess.thecvf.com/content_CVPRW_2020/html/w11/Bonafilia_Sen1Floods11_A_Georeferenced_Dataset_to_Train_and_Test_Deep_Learning_CVPRW_2020_paper.html  (free)
+   Access: DOWNLOADED -> 2_Sen1Floods11_CVPRW2020.pdf (free copy from CVF Open Access)
+   Why: The dataset paper for the data we train on. Must be cited. Gives the baseline results to beat.
+
+3. Remote Sensing for Assessing Drought Insurance Claims in Central Europe
+   K. Heidler, A. Fietzke
+   IEEE International Geoscience and Remote Sensing Symposium (IGARSS), 2019
+   DOI: 10.1109/IGARSS.2019.8898926
+   URL: https://ieeexplore.ieee.org/document/8898926
+   Access: PAYWALLED - use college IEEE Xplore access or request a copy from the authors
+   Why: The closest match to "claim verification": trains ML on an insurer's real claim records using
+        Sentinel-2 time series + weather data, at individual field level.
+
+4. Technology Assessment Using Satellite Big Data Analytics for India's Agri-Insurance Sector
+   N. P. Nagendra, G. Narayanamurthy, R. Moser, E. Hartmann
+   IEEE Transactions on Engineering Management, 2022
+   DOI: 10.1109/TEM.2022.3159451   | Cited by: 22
+   URL: https://ieeexplore.ieee.org/document/9763873
+   Access: PAYWALLED - use college IEEE Xplore access or request a copy from the authors
+   Why: Indian crop-insurance case study: satellite data as an independent source for indemnity
+        (payout) calculation; less claim manipulation, faster settlement. Good for problem statement
+        and literature survey.
+
+5. Flood Mapping Using Sentinel-1 Dual-Polarimetric SAR Data in Agricultural Landscapes
+   S. Roy Chowdhury (IIT Bombay), D. Mandal (IIT Guwahati), A. Verma, G. Di Martino, A. Bhattacharya (IIT Bombay)
+   IEEE JSTARS, 2026
+   DOI: 10.1109/JSTARS.2026.3732511
+   URL: https://ieeexplore.ieee.org/document/11686177
+   Access: FREE (open access, CC BY) - click "PDF" on the IEEE page
+   Why: Indian authors. Detecting flood-affected crop fields with Sentinel-1 radar (VV/VH), the
+        same inputs our model uses. Introduces the SAFD flood descriptor for farm fields.
+
+-----------------------------------------------------------------------------
+ALSO RELEVANT (IEEE) - for the literature survey
+-----------------------------------------------------------------------------
+- Near Real Time Crop Loss Estimation using Remote Sensing Observations
+  S. A. Sawant et al. (TCS Research), Agro-Geoinformatics 2019 - Cyclone Gaja, Tamil Nadu, Sentinel-1/2
+  https://ieeexplore.ieee.org/document/8820217   (paywalled, cited by 20)
+
+- Operational Agricultural Flood Monitoring with Sentinel-1 Synthetic Aperture Radar
+  C. G. Boryan et al. (USDA NASS), IGARSS 2018 - flooded cropland acreage after Hurricane Harvey
+  https://ieeexplore.ieee.org/document/8519458   (paywalled, cited by 26)
+
+- Flood Hazard Assessment and Cropland Damage Estimation Using Harmonized Sentinel-2 and SAR Data
+  A. K. Singh et al., ICICAT 2024 - Tripura (India) Aug 2024 flood, flooded cropland area + NDVI
+  https://ieeexplore.ieee.org/document/10923016  (paywalled)
+
+- Inundation Impact on Croplands of 2020 Flood Event in Three Provinces of China
+  IEEE JSTARS 2022 - flood extent x cropland overlay
+  https://ieeexplore.ieee.org/document/9745760   (FREE, open access)
+
+- Integrating AI, IoT, and Blockchain for Real-Time Crop Insurance Claim Automation
+  J. Werulkar, M. Pande, IEEE conference 2025 - end-to-end claim automation idea
+  https://ieeexplore.ieee.org/document/11278136  (paywalled)
+
+-----------------------------------------------------------------------------
+HOW TO GET THE PAYWALLED ONES LEGALLY (free)
+-----------------------------------------------------------------------------
+- College library: most engineering colleges subscribe to IEEE Xplore. Open the link on the
+  college Wi-Fi (or the library's remote-access login) and the PDF button works.
+- Ask the authors: email the first author or use "Request full-text" on ResearchGate.
+  Authors are allowed to share their papers and usually reply quickly.

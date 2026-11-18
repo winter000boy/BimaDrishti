@@ -1,0 +1,85 @@
+Project 13: Crop Insurance Claim Verification Using Satellite Images
+Related dataset URLs (sizes and licenses checked on Kaggle, 2026-10-13)
+======================================================================
+
+CORE DATASETS (recommended)
+---------------------------
+1. SEN1FLOODS11 - 8 Channel Remote Sensing Dataset  [MAIN: satellite flood masks]
+   https://www.kaggle.com/datasets/oindrieelmondal/sen1floods11-8-channel-remote-sensing-dataset
+   Size: 4.19 GB | License: CC BY-SA 4.0
+   Sentinel-1 SAR (VV, VH) + Sentinel-2 (Green, Red, NIR, SWIR) + DEM + CHIRPS rainfall, with flood masks.
+
+2. India PMFBY statistics  [insurance side: sum insured, premiums, district coverage]
+   https://www.kaggle.com/datasets/pyatakov/india-pmfby-statistics
+   Size: 0.03 GB | License: CC BY-NC-SA 4.0
+
+ALTERNATIVE / EXTENSION DATASETS
+--------------------------------
+3. Agriculture-Vision 2021 - train  (aerial RGB+NIR farmland, field-anomaly masks)
+   https://www.kaggle.com/datasets/nauxqouh/agriculture-vision-2021-train
+   Size: 13.48 GB | License shown: CC0 (unofficial re-upload; cite the original CVPR 2020 paper)
+
+4. Agriculture-Vision 2021 - val
+   https://www.kaggle.com/datasets/nauxqouh/agriculture-vision-2021-val
+   Size: 4.20 GB | License shown: CC0
+
+5. Agriculture-Vision 2021 - test
+   https://www.kaggle.com/datasets/nauxqouh/agriculture-vision-2021-test
+   Size: 4.33 GB | License shown: CC0
+
+6. Eyes on the Ground Image Data  (picture-based crop insurance photos, Kenya; damage type + extent %)
+   https://www.kaggle.com/datasets/anastasiagapeeva/eyes-on-the-ground-image-data
+   Size: 9.64 GB | License: CC BY-SA 4.0
+
+7. Crop Damage Classification Dataset (CDC)  (damaged vs. non-damaged ground photos)
+   https://www.kaggle.com/datasets/tanvirnwu/crop-damage-classification-dataset-cdc-dataset
+   Size: 5.87 GB | License: MIT
+
+SMALL SUPPORTING TABULAR DATASETS (India)
+-----------------------------------------
+8. Classification - Crop Damages in India (2015-2019)  [NOT RECOMMENDED]
+   https://www.kaggle.com/datasets/aniketng21600/crop-damage-information-in-india
+   Size: 0.01 GB | License: MIT
+   Practice dataset (pesticide use / insect counts); no location, dates or weather - not linked to floods or claims.
+
+9. India Drought Analysis Data (2000-2023)  [OPTIONAL: phase-2 drought extension]
+   https://www.kaggle.com/datasets/kevinmathewsgeorge/india-drought-analysis-data-2000-2023
+   Size: 0.03 GB | License: CC0
+   27 drought-prone districts (incl. 8 Marathwada districts in Maharashtra): NDVI, SPEI, CHIRPS rainfall,
+   soil moisture, groundwater + ICRISAT district crop yields.
+
+REFERENCE ONLY (not downloaded: too large, not on Kaggle, or no longer accessible)
+--------------------------------------------------------------------------------
+- Sentinel-2 Image Time Series for Crop Mapping (Italy, 68 GB, crop-type verification)
+  https://www.kaggle.com/datasets/ignazio/sentinel2-crop-mapping
+- Kenya Crop Type Detection (Sentinel-2, 4 GB)
+  https://www.kaggle.com/datasets/warcoder/kenya-crop-type-detection
+- Sen1Floods11 (full original, 33 GB)
+  https://www.kaggle.com/datasets/robertomarinoformica/sen1floods11-dataset
+- CGIAR Eyes on the Ground Challenge (Kaggle copy - now private/unavailable)
+  https://www.kaggle.com/datasets/gauravduttakiit/cgiar-eyes-on-the-ground-challenge
+- Zindi: CGIAR Crop Damage Classification Challenge
+  https://zindi.africa/competitions/cgiar-crop-damage-classification-challenge/data
+- Zindi: CGIAR Eyes on the Ground Challenge
+  https://zindi.africa/competitions/cgiar-eyes-on-the-ground-challenge
+- Eyes on the Ground official release (Radiant MLHub DOI)
+  https://doi.org/10.34911/rdnt.1bs2jw
+- SICKLE: multi-sensor satellite dataset, paddy crops, Tamil Nadu (WACV 2024)
+  https://openaccess.thecvf.com/content/WACV2024/html/Sani_SICKLE_A_Multi-Sensor_Satellite_Imagery_Dataset_Annotated_With_Multiple_Key_WACV_2024_paper.html
+- Agriculture-Vision paper (arXiv 2001.01306)
+  https://arxiv.org/abs/2001.01306
+- CROPIC dataset (PMFBY crop photos, IndiaAI AIKosh)
+  https://aikosh.indiaai.gov.in/home/datasets/details/cropic_dataset.html
+
+LIVE SATELLITE DATA SOURCES (no download - stream only the farm area you need)
+-----------------------------------------------------------------------------
+- Microsoft Planetary Computer STAC API (free, no account needed to read)
+  https://planetarycomputer.microsoft.com/api/stac/v1
+  Sentinel-1 radar (RTC):  https://planetarycomputer.microsoft.com/dataset/sentinel-1-rtc
+  Sentinel-2 optical (L2A): https://planetarycomputer.microsoft.com/dataset/sentinel-2-l2a
+- Google Earth Engine (free for academic use; needs registration)
+  https://earthengine.google.com
+- Sen1Floods11 original release (public cloud bucket + code)
+  https://github.com/cloudtostreet/Sen1Floods11
+
+Total for datasets 1-9: ~41.8 GB

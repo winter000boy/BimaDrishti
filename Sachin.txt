@@ -1,0 +1,11 @@
+API Token : KGAT_9802768f4b74eb6aee376d1b13b67105
+
+
+export KAGGLE_API_TOKEN=KGAT_9802768f4b74eb6aee376d1b13b67105
+
+
+
+mkdir -p ~/.kaggle && echo KGAT_9802768f4b74eb6aee376d1b13b67105 > ~/.kaggle/access_token && chmod 600 ~/.kaggle/access_token
+
+
+
