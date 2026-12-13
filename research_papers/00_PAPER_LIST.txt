@@ -1,0 +1,81 @@
+Crop Insurance Claim Verification Using Satellite Images
+Top 10 most relevant research papers (all IEEE), ranked by relevance to the project
+==================================================================================
+In this folder = PDF is here.   Free on IEEE = open access; open the link and click "PDF".
+Paywalled = use the college IEEE Xplore access (college Wi-Fi) or ask the authors on ResearchGate.
+
+★ MOST RELEVANT PAPER
+---------------------
+[1] M. Thomas, E. Tellman, D. E. Osgood, B. DeVries, A. S. Islam, M. S. Steckler et al.,
+    "A Framework to Assess Remote Sensing Algorithms for Satellite-Based Flood Index Insurance,"
+    IEEE Journal of Selected Topics in Applied Earth Observations and Remote Sensing (JSTARS),
+    vol. 16, pp. 2589-2604, 2023.   DOI: 10.1109/JSTARS.2023.3244098
+    https://ieeexplore.ieee.org/document/10042166                          [In this folder: 01_...]
+    Why: the closest match to our project - it decides when Sentinel-1 flood maps are reliable
+    enough to trigger insurance payouts, and builds a 10 m Sentinel-1 flood time series
+    (Bangladesh) validated against ground data. Same idea as ours: radar flood evidence -> payout.
+
+TOP 10
+------
+[2] D. Bonafilia, B. Tellman, T. Anderson, E. Issenberg, "Sen1Floods11: A Georeferenced Dataset
+    to Train and Test Deep Learning Flood Algorithms for Sentinel-1," IEEE/CVF CVPR Workshops,
+    pp. 835-845, 2020.   DOI: 10.1109/CVPRW50498.2020.00113
+    https://ieeexplore.ieee.org/document/9150760                           [In this folder: 02_...]
+    Why: our training dataset (446 hand-labelled chips); base paper of our U-Net model.
+
+[3] N. P. Nagendra, G. Narayanamurthy, R. Moser, E. Hartmann, T. Sengupta, "Technology Assessment
+    Using Satellite Big Data Analytics for India's Agri-Insurance Sector," IEEE Transactions on
+    Engineering Management, vol. 70, no. 3, pp. 1099-1113, 2023.   DOI: 10.1109/TEM.2022.3159451
+    https://ieeexplore.ieee.org/document/9763873                           [In this folder: 03_...]
+    Why: Indian crop-insurance claim settlement with satellite data; motivation for PMFBY.
+
+[4] K. Heidler, A. Fietzke, "Remote Sensing for Assessing Drought Insurance Claims in Central
+    Europe," IEEE IGARSS, pp. 7306-7309, 2019.   DOI: 10.1109/IGARSS.2019.8898926
+    https://ieeexplore.ieee.org/document/8898926                           [In this folder: 04_...]
+    Why: machine learning on real insurance claims at field level - claim verification (drought).
+
+[5] S. Roy Chowdhury, D. Mandal, A. Verma, G. Di Martino, A. Bhattacharya, "Flood Mapping Using
+    Sentinel-1 Dual-Polarimetric SAR Data in Agricultural Landscapes," IEEE JSTARS, vol. 19,
+    pp. 31049-31063, 2026.   DOI: 10.1109/JSTARS.2026.3732511
+    https://ieeexplore.ieee.org/document/11686177                          [In this folder: 05_...]
+    Why: Indian authors; flooded farm fields from Sentinel-1 VV/VH (Bihar, Odisha).
+
+[6] M. Bereczky, M. Wieland, C. Krullikowski, S. Martinis, S. Plank, "Sentinel-1-Based Water and
+    Flood Mapping: Benchmarking Convolutional Neural Networks Against an Operational Rule-Based
+    Processing Chain," IEEE JSTARS, vol. 15, pp. 2023-2036, 2022.   DOI: 10.1109/JSTARS.2022.3152127
+    https://ieeexplore.ieee.org/document/9714780                           [In this folder: 06_...]
+    Why: CNNs vs threshold rules on Sentinel-1 - same comparison as our U-Net vs Otsu.
+
+[7] F. Pech-May, R. Aquino-Santos, O. Alvarez Cardenas, J. Lozoya Arandia, G. Rios-Toledo,
+    "Segmentation and Visualization of Flooded Areas Through Sentinel-1 Images and U-Net,"
+    IEEE JSTARS, vol. 17, pp. 8996-9008, 2024.   DOI: 10.1109/JSTARS.2024.3387452
+    https://ieeexplore.ieee.org/document/10496822                          [In this folder: 07_...]
+    Why: U-Net on Sentinel-1 for flood segmentation - the same model type as ours.
+
+[8] G. I. Drakonakis, G. Tsagkatakis, K. Fotiadou, P. Tsakalides, "OmbriaNet - Supervised Flood
+    Mapping via Convolutional Neural Networks Using Multitemporal Sentinel-1 and Sentinel-2 Data
+    Fusion," IEEE JSTARS, vol. 15, pp. 2341-2356, 2022.   DOI: 10.1109/JSTARS.2022.3155559
+    https://ieeexplore.ieee.org/document/9723593                           [In this folder: 08_...]
+    Why: before/after (multitemporal) images with a CNN - like our change detection.
+    (PDF from the authors' open copy on Zenodo, CC BY 4.0.)
+
+[9] H. Wakabayashi, C. Hongo, T. Igarashi, Y. Asaoka, B. Tjahjono, I. Permata et al., "Flooded Rice
+    Paddy Detection Using Sentinel-1 and PlanetScope Data: A Case Study of the 2018 Spring Flood in
+    West Java, Indonesia," IEEE JSTARS, vol. 14, pp. 6291-6301, 2021.   DOI: 10.1109/JSTARS.2021.3083610
+    https://ieeexplore.ieee.org/document/9440879                           [In this folder: 09_...]
+    Why: flooded crop (paddy) fields detected with Sentinel-1 - crop damage, not just water.
+
+[10] S. A. Sawant, J. D. Mohite, M. Sakkan, S. Pappula, "Near Real Time Crop Loss Estimation using
+     Remote Sensing Observations," 8th International Conference on Agro-Geoinformatics (IEEE),
+     pp. 1-5, 2019.   DOI: 10.1109/Agro-Geoinformatics.2019.8820217
+     https://ieeexplore.ieee.org/document/8820217                          [Paywalled]
+     Why: Indian crop-loss estimation after a disaster (Cyclone Gaja, Tamil Nadu) with Sentinel-1/2.
+
+ALSO USEFUL (IEEE)
+------------------
+- X. Qin, Q. Shi, D. Wang, X. Su, "Inundation Impact on Croplands of 2020 Flood Event in Three
+  Provinces of China," IEEE JSTARS, vol. 15, 2022.  https://ieeexplore.ieee.org/document/9745760  [Free on IEEE]
+- S. Sherpa et al., "Probabilistic Mapping of August 2018 Flood of Kerala, India, Using Space-Borne
+  Synthetic Aperture Radar," IEEE JSTARS, vol. 13, 2020.  https://ieeexplore.ieee.org/document/9000852  [Free on IEEE]
+- C. G. Boryan et al., "Operational Agricultural Flood Monitoring with Sentinel-1 Synthetic Aperture
+  Radar," IEEE IGARSS, 2018.  https://ieeexplore.ieee.org/document/8519458  [Paywalled]

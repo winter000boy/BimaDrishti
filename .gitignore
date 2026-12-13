@@ -1,3 +1,5 @@
 results.zip
 .DS_Store
 .venv/
+Sachin.txt
+__pycache__/

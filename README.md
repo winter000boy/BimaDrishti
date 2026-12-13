@@ -17,11 +17,19 @@ app.py                  Streamlit web app
 src/predict.py          radar download + U-Net flood mapping for one farm
 src/claim.py            claim decision and payout
 tests/test_core.py      offline checks
-model/                  flood_unet_S1.pt from the Kaggle output goes here (the app uses only this one)
-results/                results.csv, iou_by_country.csv, simulated_claims.csv from Kaggle (for the report)
-results/figures/        the Kaggle output .png figures (for the report and PPT)
-notebooks/              02_flood_claim_verification.ipynb trains the models on Kaggle
-synopsis/               BE synopsis (.docx)
+model/                  trained U-Nets from Kaggle; the app uses flood_unet_S1.pt (radar only)
+results/                results.csv, iou_by_country.csv, simulated_claims.csv from Kaggle
+results/figures/        the Kaggle output .png figures
+notebooks/              01_explore_data.ipynb (data check), 02_flood_claim_verification.ipynb (training, on Kaggle)
+datasets/               dataset links and the country of each Sen1Floods11 chip
+research_papers/        top 10 IEEE papers (01 = most relevant) and 00_PAPER_LIST.txt with links
+docs/synopsis/          BE synopsis (.docx) and its figures
+docs/report/            project report: report.pdf and its LaTeX source report.tex (pdflatex report.tex, twice)
+docs/paper/             survey paper in the IRJET template (.pdf, .docx, .html source; Sachin_Survey_Paper_IRJET.pdf
+                        is the Google Docs version)
+docs/presentations/     Review I proposal and Final Review decks (.pptx), and the original Review I (.pdf)
+docs/demo_video/        narrated demo video (.mp4)
+docs/templates_and_samples/  college templates and other teams' samples used as formats
 ```
 
 ## Run

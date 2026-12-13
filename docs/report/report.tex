@@ -1,0 +1,886 @@
+% Project report: BIMA DRISHTI - Crop Insurance Claim Verification Using Satellite Images
+% Build: pdflatex report.tex (run twice so the contents and figure lists are filled in)
+\documentclass[12pt,a4paper,oneside]{report}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a4paper,left=1.1in,right=1in,top=1in,bottom=1in,headheight=15pt]{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb}
+\usepackage{caption}
+\usepackage{setspace}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,shapes.misc,fit,calc,backgrounds}
+\usepackage[hidelinks]{hyperref}
+
+\newcommand{\projname}{BIMA DRISHTI}
+\newcommand{\projtitle}{Crop Insurance Claim Verification Using Satellite Images}
+\newcommand{\footertext}{PVGCOE \& SSDIOM, Nashik, Department of AI\&DS Engineering 2026-2027}
+
+\setstretch{1.25}
+\setlength{\parskip}{4pt}
+\captionsetup{font=small}
+\renewcommand{\bibname}{References}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.25}
+% compact lists without the enumitem package, so the file builds on a basic TeX install
+\makeatletter
+\def\@listi{\leftmargin\leftmargini \parsep 0pt \topsep 4pt \itemsep 2pt}
+\let\@listI\@listi
+\makeatother
+
+% chapter headings as in the department template: "Chapter N" and the title, right aligned
+\titleformat{\chapter}[display]{\normalfont\huge\bfseries\raggedleft}{\chaptertitlename\ \thechapter}{18pt}{\Huge}
+\titleformat{name=\chapter,numberless}[display]{\normalfont\huge\bfseries}{}{0pt}{\Huge}
+\titlespacing*{\chapter}{0pt}{20pt}{30pt}
+\titleformat{\section}{\normalfont\Large\bfseries}{\thesection}{1em}{}
+\titleformat{\subsection}{\normalfont\large\bfseries}{\thesubsection}{1em}{}
+
+\newcommand{\mainhf}{%
+  \fancyhf{}
+  \fancyhead[R]{\small\projname}
+  \fancyfoot[L]{\small\footertext}
+  \fancyfoot[R]{\small\thepage}
+  \renewcommand{\headrulewidth}{0.4pt}
+  \renewcommand{\footrulewidth}{0.4pt}}
+\fancypagestyle{main}{\mainhf}
+
+\tikzset{
+  box/.style={draw, rounded corners=2pt, align=center, minimum width=7.2cm, minimum height=0.75cm, font=\small},
+  key/.style={box, very thick},
+  arr/.style={-{Stealth[length=2.2mm]}, thick},
+  darr/.style={-{Stealth[length=2.2mm]}, thick, dashed},
+  lab/.style={font=\scriptsize, align=center},
+  proc/.style={draw, circle, align=center, minimum size=2.1cm, font=\footnotesize, inner sep=1pt},
+  ent/.style={draw, align=center, minimum width=2.6cm, minimum height=0.9cm, font=\small},
+  store/.style={draw, align=center, font=\footnotesize, minimum width=3.4cm, minimum height=0.7cm},
+  uc/.style={draw, ellipse, align=center, minimum width=4.6cm, minimum height=0.85cm, font=\small},
+  dec/.style={draw, diamond, aspect=2.4, align=center, font=\footnotesize, inner sep=1pt},
+  term/.style={draw, rounded rectangle, align=center, minimum width=2.6cm, minimum height=0.7cm, font=\small},
+}
+% stick figure for use case diagrams
+\newcommand{\actor}[3]{%
+  \begin{scope}[shift={(#1)}]
+    \draw[thick] (0,0.55) circle (0.2);
+    \draw[thick] (0,0.35) -- (0,-0.35) (-0.35,0.15) -- (0.35,0.15) (0,-0.35) -- (-0.3,-0.85) (0,-0.35) -- (0.3,-0.85);
+    \node[font=\small, align=center] (#2) at (0,-1.2) {#3};
+  \end{scope}}
+
+\begin{document}
+
+% ───────────────────────────── front matter ─────────────────────────────
+\pagenumbering{roman}
+\pagestyle{plain}
+
+\begin{center}
+  {\large\bfseries ACKNOWLEDGEMENT}
+\end{center}
+\vspace{0.6cm}
+
+We would like to express our sincere gratitude to all those who have supported and guided us throughout the completion of our project.
+
+We are grateful to our Principal, Dr.\ V.\ J.\ Gond, and Vice Principal, Dr.\ M.\ V.\ Bhalerao, of Pune Vidyarthi Griha's College of Engineering and Shrikrushna S.\ Dhamankar Institute of Management, Nashik, for providing us with the necessary facilities and support to complete this project.
+
+We express our sincere thanks to Prof.\ S.\ G.\ Chordiya, Head of the AI\&DS Department, for valuable suggestions and encouragement.
+
+We would like to express our special gratitude to our project guide, Prof.\ Hansa Borse, for continuous guidance, valuable suggestions and support throughout the development of our project.
+
+We are also thankful to our college faculty members, friends and colleagues for their helpful suggestions and cooperation.
+
+Finally, we express our heartfelt gratitude to our parents for their constant encouragement, support and motivation during the completion of this project.
+
+\clearpage
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+
+Crop insurance is an important safety net for Indian farmers. Under the Pradhan Mantri Fasal Bima Yojana (PMFBY), crop losses caused by localized calamities such as inundation are assessed for each affected farm, but every claim must be verified by a field visit. After a large flood thousands of claims arrive at once, flooded fields may be unreachable, the water may recede before the survey team arrives, and inflated or fake claims are difficult to detect. As a result, claim settlement is slow, costly and open to disputes.
+
+The proposed project, \textbf{\projname: \projtitle}, verifies flood-damage claims automatically using free satellite data. Sentinel-1 Synthetic Aperture Radar (SAR) images the land day and night and through monsoon clouds, and calm flood water appears dark in the image. For each claim, the system downloads one Sentinel-1 scene from before and one from after the flood from Microsoft Planetary Computer, maps water in both images with a U-Net deep-learning model trained on the Sen1Floods11 benchmark, and keeps only the water that is new after the event. The newly flooded share of the farm is compared with the loss claimed by the farmer, and the claim is approved with its payout, sent for manual review, or flagged as a possible over-claim.
+
+On 67 held-out test images, the radar-only U-Net reached an Intersection over Union (IoU) of 0.637, against 0.273 for the classical Otsu threshold; adding Sentinel-2 optical bands raised it to 0.770. On 956 simulated claims, the system approved 76.7\% of genuine claims and flagged 98.9\% of fake and 79.2\% of inflated claims. A case study on the September 2025 Sina river flood in Mohol taluka, Solapur district, Maharashtra, shows the complete verification of real farms from live satellite data in a web application built with Streamlit. The system aims to make crop insurance settlement faster, more objective and less prone to fraud, with field visits needed only for uncertain claims.
+
+\vspace{0.3cm}
+\noindent\textbf{Keywords:} Crop Insurance, PMFBY, Claim Verification, Remote Sensing, Sentinel-1 SAR, Flood Mapping, Deep Learning, U-Net, Change Detection.
+
+\clearpage
+\tableofcontents
+\clearpage
+\listoffigures
+\clearpage
+\listoftables
+\clearpage
+\chapter*{List of Abbreviations}
+\addcontentsline{toc}{chapter}{List of Abbreviations}
+\begin{tabular}{@{}p{2.6cm}l@{}}
+AI & Artificial Intelligence \\
+API & Application Programming Interface \\
+CNN & Convolutional Neural Network \\
+COG & Cloud-Optimized GeoTIFF \\
+dB & Decibel \\
+DEM & Digital Elevation Model \\
+DFD & Data Flow Diagram \\
+F1 & Harmonic mean of precision and recall \\
+GPU & Graphics Processing Unit \\
+IoU & Intersection over Union \\
+ISRO & Indian Space Research Organisation \\
+NDWI & Normalized Difference Water Index \\
+PMFBY & Pradhan Mantri Fasal Bima Yojana \\
+RTC & Radiometric Terrain Correction \\
+SAR & Synthetic Aperture Radar \\
+SI & Sum Insured \\
+STAC & SpatioTemporal Asset Catalog \\
+UI & User Interface \\
+UTM & Universal Transverse Mercator \\
+VV, VH & Vertical-transmit, vertical (or horizontal)-receive radar polarisation \\
+\end{tabular}
+
+% ───────────────────────────── main matter ─────────────────────────────
+\clearpage
+\pagenumbering{arabic}
+\pagestyle{main}
+\fancypagestyle{plain}{\mainhf}   % chapter opening pages keep the header and footer
+
+\chapter{Introduction}
+
+\section{Overview}
+Agriculture supports a large part of India's population, and floods during the south-west monsoon regularly destroy standing crops. Crop insurance protects farmers from such losses, and the Pradhan Mantri Fasal Bima Yojana (PMFBY), launched in 2016, is the main crop insurance scheme of the Government of India. Most PMFBY payouts are calculated for a whole insurance unit, such as a village, from crop-cutting experiments. Damage from localized calamities such as hailstorm, landslide and inundation, however, is assessed separately for each affected farm \cite{pmfby}.
+
+When a farm is flooded, the farmer reports the loss and a joint survey team from the insurance company and the state agriculture department visits the field to estimate the share of the crop that was lost. This manual process is slow and expensive, and it depends on the judgement of the surveyor. After a large flood, thousands of claims arrive at the same time, many fields cannot be reached, and the water may have receded before the inspection, leaving little evidence of the damage.
+
+Earth-observation satellites now provide free and frequent images of every farm. The Sentinel-1 mission of the European Copernicus programme carries a C-band Synthetic Aperture Radar that images the land day and night, through clouds, at about 10\,m resolution \cite{torres}. Calm water reflects the radar pulse away from the sensor, so flood water appears very dark in the image. Sentinel-2 adds optical images \cite{drusch}, but these are usually blocked by clouds during the monsoon, exactly when floods occur.
+
+The proposed system, \textbf{\projname}, uses these images to verify flood claims automatically. For each claim it downloads Sentinel-1 radar images of the farm from before and after the flood, maps the water in both images with a U-Net deep-learning model \cite{unet} trained on the Sen1Floods11 benchmark \cite{sen1floods11}, and measures the share of the farm that is newly flooded. This satellite estimate is compared with the loss claimed by the farmer, and the claim is approved with its payout, sent for manual review, or flagged as a possible over-claim. The officer receives the decision together with the radar evidence as a one-page report.
+
+\section{Motivation}
+Timely and fair claim settlement is essential if crop insurance is to protect farmers. Delays and disputes reduce farmers' trust in the scheme, while inflated or fake claims increase its cost for everyone. A study of the Indian agri-insurance sector found that the administrative methods used to estimate crop loss produce inaccurate data, are open to politicisation and cause long delays in settling claims, and that satellite data used as an independent source can make the process more transparent and efficient \cite{nagendra}.
+
+Several developments make satellite-based verification practical today:
+\begin{itemize}
+  \item Sentinel-1 radar images are free, cover every farm in India every 6 to 12 days, and are not blocked by clouds.
+  \item Analysis-ready, terrain-corrected Sentinel-1 data can be read directly over the internet from Microsoft Planetary Computer, without downloading whole scenes \cite{pc}.
+  \item Deep-learning models trained on labelled flood images map water more accurately than simple thresholds \cite{sen1floods11}.
+  \item Free cloud GPUs, such as those offered by Kaggle, make it possible to train these models without special hardware.
+\end{itemize}
+These factors motivated the development of a system that turns satellite evidence into a clear claim decision that an insurance officer can act on.
+
+\section{Objectives}
+The main objectives of the \projname{} project are as follows:
+\begin{enumerate}
+  \item To study existing approaches to satellite flood mapping and to the use of satellite data in crop insurance.
+  \item To train a deep-learning model (U-Net) that maps flood water from Sentinel-1 radar images, and to compare it with the classical Otsu threshold and with optical and combined inputs.
+  \item To retrieve Sentinel-1 images of any farm in India from before and after a flood automatically.
+  \item To separate newly flooded land from water that was already present, such as rivers and ponds, using change detection.
+  \item To estimate the flooded share of an individual insured farm.
+  \item To decide each claim automatically as Approve, Manual Review or Flag, and to calculate the payout of approved claims.
+  \item To provide a simple web application and a one-page PDF report for insurance officers.
+  \item To evaluate the system on Indian flood images, on simulated genuine, inflated and fake claims, and on a real flood in Maharashtra.
+\end{enumerate}
+
+\section{Organization of Report}
+The report is organized as follows:
+\begin{itemize}
+  \item \textbf{Chapter 1: Introduction} -- Gives an overview of the project, its motivation and objectives.
+  \item \textbf{Chapter 2: Literature Survey} -- Reviews the research papers studied for the project, compares them and identifies the research gap.
+  \item \textbf{Chapter 3: Problem Statement} -- Defines the problem, the objectives and the scope of the proposed system.
+  \item \textbf{Chapter 4: Project Requirement} -- Describes the software, hardware, functional and non-functional requirements.
+  \item \textbf{Chapter 5: System Analysis} -- Explains the system architecture, data flow, use case, sequence and activity diagrams, the U-Net model, the modules and the algorithm.
+  \item \textbf{Chapter 6: Implementation and Results} -- Describes the dataset, training, evaluation, the Maharashtra case study, the application and testing.
+  \item \textbf{Chapter 7: Conclusion and Future Scope} -- Summarises the work, its limitations and possible extensions.
+\end{itemize}
+
+\chapter{Literature Survey}
+
+\section{Introduction}
+A literature survey helps to understand the existing work, techniques and challenges related to the proposed system. The proposed project, \textbf{\projname: \projtitle}, combines satellite remote sensing, deep learning for flood mapping and the rules of crop insurance. To understand flood mapping from radar images and the use of satellite data for insurance, the following research papers have been studied.
+
+\section{Review of Existing Literature}
+
+\subsection{Sen1Floods11: A Georeferenced Dataset to Train and Test Deep Learning Flood Algorithms for Sentinel-1 (2020)}
+D.\ Bonafilia, B.\ Tellman, T.\ Anderson and E.\ Issenberg presented a paper titled \textit{Sen1Floods11} at the IEEE/CVF Conference on Computer Vision and Pattern Recognition Workshops \cite{sen1floods11}. The authors introduced a surface water dataset of raw Sentinel-1 imagery with classified permanent water and flood water. It consists of 4,831 chips of $512 \times 512$ pixels covering 120,406\,km$^2$ across 11 flood events on six continents, of which 446 chips were labelled by hand.
+
+They trained fully convolutional neural networks on different subsets of the data and compared them with the common approach of thresholding radar backscatter. Their results suggest that deep-learning models for flood detection from radar data can outperform threshold-based algorithms, and that they perform better when the training labels include flood water specifically, not only permanent water.
+
+\textbf{Relevance to the proposed project:} Sen1Floods11 is the training dataset of the proposed system. Its 446 hand-labelled chips, 68 of which come from India, are used to train and test the U-Net, and its comparison with thresholding motivates the Otsu baseline used in this project.
+
+\subsection{A Framework to Assess Remote Sensing Algorithms for Satellite-Based Flood Index Insurance (2023)}
+M.\ Thomas, E.\ Tellman, D.\ E.\ Osgood and co-authors presented this paper in the IEEE Journal of Selected Topics in Applied Earth Observations and Remote Sensing \cite{thomas}. The authors note that flood index insurance is a particularly challenging application of remote sensing because of the speed and unpredictability of floods and the lack of ground data for validation.
+
+They proposed criteria for assessing flood index insurance algorithms: spatial accuracy compared with high-resolution PlanetScope images, temporal consistency with river water levels, and correlation with government damage data. Using these criteria they developed a Sentinel-1 flood inundation time series for Bangladesh at 10\,m resolution, which outperformed an earlier Sentinel-1 algorithm and a MODIS time series used in index insurance.
+
+\textbf{Relevance to the proposed project:} This paper shows that Sentinel-1 flood maps can be accurate enough to support insurance payouts. Index insurance, however, pays a whole region according to an index; the proposed system instead verifies the claims of individual farms.
+
+\subsection{Remote Sensing for Assessing Drought Insurance Claims in Central Europe (2019)}
+K.\ Heidler and A.\ Fietzke presented this paper at the IEEE International Geoscience and Remote Sensing Symposium \cite{heidler}. The authors observed that agricultural insurers spend a lot of resources on loss adjustment because every claim must be verified on site by an expert.
+
+They used time series of Sentinel-2 images and weather data to fit classifiers on the historical loss data of an agricultural insurer. Careful feature engineering combined with gradient boosting gave better results than neural networks trained directly on the time series, and the approach analyses the situation at the level of individual fields over a large area.
+
+\textbf{Relevance to the proposed project:} This is the study closest to claim verification: it supports loss adjustment for individual fields with satellite data. It addresses drought with optical data, whereas the proposed system addresses floods with radar, which works under monsoon clouds.
+
+\subsection{Technology Assessment Using Satellite Big Data Analytics for India's Agri-Insurance Sector (2023)}
+N.\ P.\ Nagendra, G.\ Narayanamurthy, R.\ Moser, E.\ Hartmann and T.\ Sengupta presented this paper in the IEEE Transactions on Engineering Management \cite{nagendra}. The authors describe how the administrative methods used to estimate crop loss in India have led to inaccurate data, vulnerability to politicisation, lack of confidence in the data and long delays in settling farmers' claims.
+
+Through a case study in Northern India, they assessed satellite big-data analytics as an independent data source and decision-making platform for calculating indemnity payments. The results show that the transparency brought by satellite analytics curbs exploitation of the claim settlement process and makes settlement more efficient.
+
+\textbf{Relevance to the proposed project:} This paper provides the motivation for the proposed system in the Indian context: satellite evidence can make PMFBY claim settlement faster and more transparent. The proposed system builds such a verification tool for flood claims.
+
+\subsection{Flood Mapping Using Sentinel-1 Dual-Polarimetric SAR Data in Agricultural Landscapes (2026)}
+S.\ Roy Chowdhury, D.\ Mandal, A.\ Verma, G.\ Di Martino and A.\ Bhattacharya presented this paper in the IEEE Journal of Selected Topics in Applied Earth Observations and Remote Sensing \cite{roychowdhury}. The authors note that monitoring flood-affected agricultural fields is important for food security, and that dual-polarised Sentinel-1 data had rarely been used for this purpose.
+
+They introduced the Sentinel-1 Agricultural Flood Descriptor (SAFD), which uses the VV and VH channels of Sentinel-1 to identify flood-affected fields, and tested it in Bihar (2019 flood) and Odisha (2022 flood). Validation with rain-gauge data showed that high SAFD values are strongly linked to flood-inducing rainfall.
+
+\textbf{Relevance to the proposed project:} This study confirms that the dual-polarised VV and VH channels used by the proposed U-Net can identify flooded agricultural fields in India.
+
+\section{Comparative Study of Review Papers}
+Table~\ref{tab:lit} compares the papers studied for the proposed project.
+
+\begin{table}[H]
+\centering
+\caption{Comparative Study of Review Papers}
+\label{tab:lit}
+\small
+\begin{tabularx}{\textwidth}{|p{0.6cm}|p{3.5cm}|X|X|}
+\hline
+\textbf{Sr. No.} & \textbf{Paper} & \textbf{Main Focus} & \textbf{Relevance / Limitation} \\ \hline
+1 & Sen1Floods11 (2020) \cite{sen1floods11} & Global flood dataset; deep learning compared with radar thresholding. & Training data of the project; flood maps only, no claim decision. \\ \hline
+2 & Flood index insurance framework (2023) \cite{thomas} & Validating Sentinel-1 flood maps for index insurance in Bangladesh. & Shows Sentinel-1 is reliable for payouts; region-level index, not individual claims. \\ \hline
+3 & Drought insurance claims (2019) \cite{heidler} & Machine learning on real claim records with Sentinel-2 and weather data. & Field-level claim support; drought only, optical data blocked by clouds. \\ \hline
+4 & Satellite analytics for agri-insurance (2023) \cite{nagendra} & Satellite big data for indemnity calculation in India. & Motivation in the Indian context; no verification system built. \\ \hline
+5 & SAFD agricultural flood mapping (2026) \cite{roychowdhury} & Dual-pol Sentinel-1 descriptor for flooded fields in Bihar and Odisha. & Confirms VV/VH for Indian farmland; no insurance decision. \\ \hline
+\end{tabularx}
+\end{table}
+
+\section{Research Gap}
+The reviewed papers show that Sentinel-1 radar can map floods reliably and that satellite data can support crop insurance. However, the following gaps remain:
+\begin{itemize}
+  \item Flood-mapping studies stop at the flood map and do not turn it into a decision for an individual claim.
+  \item Insurance studies work with regional indices, or with drought claims and optical data that are blocked by monsoon clouds.
+  \item Few systems separate new flood water from rivers and ponds that were present before the event, which is essential when only new flooding should count as a loss.
+  \item Few systems are evaluated on Indian floods, and none provides a simple tool that an insurance officer can use for PMFBY claims.
+\end{itemize}
+The proposed project addresses these gaps by combining a radar-based U-Net, before/after change detection and PMFBY claim rules in a single application.
+
+\section{Summary}
+The literature survey helped in understanding radar flood mapping, the datasets used to train deep-learning models, and the role of satellite data in crop insurance. The reviewed papers provide useful insights for designing a system that verifies individual flood claims from Sentinel-1 images.
+
+\chapter{Problem Statement}
+
+\section{Problem Definition}
+Under PMFBY, crop losses from localized calamities such as inundation are assessed for each affected farm by a field visit. This process is slow and costly, it depends on the judgement of the surveyor, and after a large flood many fields cannot be visited in time. As a result, claims are settled late, disputes arise between farmers and insurers, and inflated or fake claims are difficult to detect.
+
+Free Sentinel-1 radar images can show which farms were flooded, even under monsoon clouds, but insurance officers have no simple tool that turns these images into a decision for a specific claim.
+
+\section{Problem Statement}
+\begin{center}
+\fbox{\parbox{0.9\textwidth}{\centering\itshape
+To design and develop a system that verifies farm-level crop insurance claims for flood damage by measuring the newly flooded share of the insured farm from Sentinel-1 radar images taken before and after the event, using a deep-learning flood segmentation model, and that decides each claim as Approve, Manual Review or Flag with a transparent payout and supporting evidence.}}
+\end{center}
+
+\section{Objectives}
+The main objectives of the proposed system are:
+\begin{itemize}
+  \item To provide a simple interface where an officer can mark an insured farm and enter the claim details.
+  \item To retrieve matching Sentinel-1 images from before and after the flood automatically.
+  \item To map flood water accurately with a U-Net trained on Sen1Floods11.
+  \item To count only newly flooded land as a loss, ignoring permanent water bodies.
+  \item To estimate the flooded share of the farm and check that the radar covers the farm.
+  \item To decide claims automatically and calculate the payout of approved claims.
+  \item To send uncertain claims for manual review instead of rejecting them.
+  \item To generate a one-page PDF report with the radar evidence.
+\end{itemize}
+
+\section{Scope of the Project}
+The scope of the proposed system includes:
+\begin{itemize}
+  \item Flood (inundation) claims for insured crops under PMFBY, at the level of an individual farm.
+  \item Farms anywhere in India covered by Sentinel-1, from 2017 onwards.
+  \item Farm boundaries drawn on a map, or a 200\,m $\times$ 200\,m square around a given centre point.
+  \item Training and comparison of flood-mapping models on the Sen1Floods11 dataset.
+  \item A web application and PDF report for insurance officers.
+\end{itemize}
+Drought, hailstorm, pest and other perils, and the estimation of yield loss from the crop stage, are outside the present scope. The system supports, but does not replace, the loss assessment: flagged and uncertain claims still go to field inspection.
+
+\chapter{Project Requirement}
+
+\section{Introduction}
+This chapter describes the software and hardware requirements for the development and execution of the proposed \projname{} system, together with its functional and non-functional requirements.
+
+\section{Software Requirements}
+\begin{itemize}
+  \item \textbf{Operating System:} Windows 10/11, macOS or Linux (64-bit).
+  \item \textbf{Programming Language:} Python 3.12.
+  \item \textbf{Deep Learning:} PyTorch \cite{pytorch}.
+  \item \textbf{Geospatial Processing:} Rasterio (GDAL) for reading and reprojecting satellite images.
+  \item \textbf{Satellite Data Access:} pystac-client and planetary-computer, for Sentinel-1 RTC data on Microsoft Planetary Computer \cite{pc}.
+  \item \textbf{Web Application:} Streamlit, with Folium and streamlit-folium for the map.
+  \item \textbf{Visualisation and Reports:} Matplotlib.
+  \item \textbf{Model Training:} Kaggle Notebooks with a free NVIDIA T4 GPU.
+  \item \textbf{Datasets:} Sen1Floods11 8-channel version \cite{kaggle} and India PMFBY statistics on Kaggle.
+  \item \textbf{Development Tools:} Visual Studio Code, Jupyter and Git.
+\end{itemize}
+
+\section{Hardware Requirements}
+\begin{itemize}
+  \item \textbf{Processor:} Intel Core i5, AMD Ryzen 5, Apple M-series or equivalent.
+  \item \textbf{RAM:} Minimum 8\,GB.
+  \item \textbf{Storage:} About 3\,GB of free disk space for the libraries and models.
+  \item \textbf{GPU:} Not required for verification; a cloud GPU (Kaggle T4) is used for training.
+  \item \textbf{Display:} Minimum resolution of 1366 $\times$ 768 pixels.
+  \item \textbf{Internet:} Required to download Sentinel-1 images during verification.
+\end{itemize}
+
+\section{Functional Requirements}
+\begin{itemize}
+  \item The system should allow the officer to enter the farm location as a centre point or a drawn boundary.
+  \item The system should accept the farmer name, claim number, crop, sum insured, claimed loss and the before and after date ranges.
+  \item The system should search Sentinel-1 scenes and pick a before/after pair from the same orbit that covers the farm.
+  \item The system should convert, clip and normalise the radar data in the same way as the training data.
+  \item The system should compute the water probability of every 10\,m pixel with the trained U-Net.
+  \item The system should count only pixels that became water after the event.
+  \item The system should compute the newly flooded percentage and the radar coverage of the farm.
+  \item The system should decide the claim as Approve, Manual Review or Flag and calculate the payout.
+  \item The system should display the decision with the radar images and allow a PDF report to be downloaded.
+  \item The system should show a clear message when no suitable images exist or the input is invalid.
+\end{itemize}
+
+\section{Non-Functional Requirements}
+\begin{itemize}
+  \item \textbf{Performance:} A claim should be verified within about two minutes on a laptop CPU.
+  \item \textbf{Accuracy:} The flood model should clearly outperform the classical threshold baseline.
+  \item \textbf{Transparency:} Every decision should state its reason and show the radar evidence.
+  \item \textbf{Usability:} The application should be usable by officers without remote-sensing knowledge.
+  \item \textbf{Reliability:} Uncertain cases, including poor radar coverage, should go to manual review rather than be decided automatically.
+  \item \textbf{Cost:} The system should use only free data and open-source software.
+  \item \textbf{Security:} The model file should be loaded safely, without executing code from it.
+  \item \textbf{Maintainability:} The code should be modular and covered by automated tests.
+\end{itemize}
+
+\section{Conclusion}
+This chapter described the software and hardware needed to develop and run the proposed system, and its functional and non-functional requirements. Verification runs on an ordinary laptop with an internet connection, while training uses a free cloud GPU.
+
+\chapter{System Analysis}
+
+\section{Introduction}
+System analysis helps to understand the working, components and flow of the proposed system. The \projname{} system takes an insurance claim, retrieves Sentinel-1 radar images of the farm from before and after the flood, maps the water in both images with a U-Net model and decides the claim from the newly flooded share of the farm. The main component is the U-Net flood segmentation model, trained offline on the Sen1Floods11 dataset.
+
+\section{System Architecture}
+Figure~\ref{fig:arch} shows the architecture of the proposed system. The process consists of the following steps:
+\begin{enumerate}
+  \item The insurance officer enters the claim: the farm location, crop, sum insured, claimed loss and the before and after date ranges.
+  \item The system searches the Sentinel-1 RTC archive of Microsoft Planetary Computer and selects a before/after pair from the same relative orbit, so that the viewing geometry matches.
+  \item Both scenes are read on a common 10\,m grid in the farm's UTM zone, covering the farm and 1\,km around it.
+  \item The radar values are converted to decibels, clipped and normalised with the training statistics.
+  \item The U-Net, trained offline on Sen1Floods11, returns a water probability for every pixel of both images.
+  \item Change detection keeps only pixels that are water after the event and were not water before.
+  \item The newly flooded share of the farm and the radar coverage of the farm are computed.
+  \item The claim decision engine compares the claimed loss with the satellite estimate and calculates the payout.
+  \item The decision is displayed with the radar evidence and can be downloaded as a PDF report.
+\end{enumerate}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=0.42cm]
+  \node[box] (u) {Insurance Officer};
+  \node[box, below=of u] (c) {Claim Input: farm location, crop, sum insured,\\claimed loss, before and after dates};
+  \node[box, below=of c] (s) {Sentinel-1 Scene Search (Planetary Computer STAC)\\before/after pair from the same orbit};
+  \node[box, below=of s] (g) {Radar Download on a 10 m UTM Farm Grid};
+  \node[box, below=of g] (p) {Pre-processing: dB conversion, clipping, normalisation};
+  \node[key, below=of p] (m) {U-Net Flood Segmentation (water probability)};
+  \node[box, below=of m] (d) {Change Detection: water after AND NOT water before};
+  \node[box, below=of d] (f) {Farm-level Flooded \% and Radar Coverage};
+  \node[box, below=of f] (e) {Claim Decision Engine: Approve / Manual Review / Flag\\and Payout Calculation};
+  \node[box, below=of e] (r) {Result Display and PDF Report};
+  \foreach \a/\b in {u/c, c/s, s/g, g/p, p/m, m/d, d/f, f/e, e/r} \draw[arr] (\a) -- (\b);
+  \node[box, minimum width=3.3cm, dashed, right=0.8cm of m, font=\footnotesize] (t) {Model Training\\(offline, Kaggle GPU)\\Sen1Floods11};
+  \draw[darr] (t) -- (m);
+\end{tikzpicture}
+\caption{System Architecture of \projname}
+\label{fig:arch}
+\end{figure}
+
+\section{Data Flow Diagram}
+The Data Flow Diagram illustrates how data moves between the insurance officer, the \projname{} system and the external data sources. Figure~\ref{fig:dfd0} shows the Level~0 diagram, in which the whole system is a single process.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+  \node[ent] (o) at (0,0) {Insurance\\Officer};
+  \node[proc, minimum size=3.2cm, font=\small] (sys) at (5.2,0) {\projname\\System};
+  \node[store] (pc) at (10.5,1.4) {Sentinel-1 RTC Archive\\(Planetary Computer)};
+  \node[store] (md) at (10.5,-1.4) {Trained U-Net Model};
+  \draw[arr] (o.north east) to[bend left=25] node[lab, above] {Claim details and\\farm location} (sys.north west);
+  \draw[arr] (sys.south west) to[bend left=25] node[lab, below] {Decision, payout,\\radar evidence, PDF} (o.south east);
+  \draw[arr] (pc.west) to[bend right=15] node[lab, above, pos=0.45] {Before/after\\radar scenes} (sys.north east);
+  \draw[arr] (md.west) to[bend left=15] node[lab, below, pos=0.45] {Model weights\\and settings} (sys.south east);
+\end{tikzpicture}
+\caption{Level 0 Data Flow Diagram of \projname}
+\label{fig:dfd0}
+\end{figure}
+
+Figure~\ref{fig:dfd1} expands the system into its main processes.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+  \node[ent] (o) at (0,0) {Insurance\\Officer};
+  \node[proc] (p1) at (3.6,0) {1.0\\Claim\\Intake};
+  \node[proc] (p2) at (7.4,0) {2.0\\Scene\\Retrieval};
+  \node[proc] (p3) at (7.4,-3.6) {3.0\\Flood\\Mapping};
+  \node[proc] (p4) at (3.6,-3.6) {4.0\\Claim\\Decision};
+  \node[proc] (p5) at (0,-3.6) {5.0\\Report\\Generation};
+  \node[store] (d1) at (11.6,0) {D1: Sentinel-1\\RTC Archive};
+  \node[store] (d2) at (11.6,-3.6) {D2: Trained\\U-Net Model};
+  \draw[arr] (o) -- node[lab, above] {Claim} (p1);
+  \draw[arr] (p1) -- node[lab, above] {Farm grid,\\dates} (p2);
+  \draw[arr] (d1) -- node[lab, above] {Scenes} (p2);
+  \draw[arr] (p2) -- node[lab, right] {Radar\\VV, VH} (p3);
+  \draw[arr] (d2) -- node[lab, above] {Weights} (p3);
+  \draw[arr] (p3) -- node[lab, above] {Flooded \%,\\coverage} (p4);
+  \draw[arr] (p1) -- node[lab, right] {Claimed loss,\\sum insured} (p4);
+  \draw[arr] (p4) -- node[lab, above] {Decision,\\payout} (p5);
+  \draw[arr] (p5) -- node[lab, left] {Result and\\PDF report} (o);
+\end{tikzpicture}
+\caption{Level 1 Data Flow Diagram of \projname}
+\label{fig:dfd1}
+\end{figure}
+
+\section{Use Case Diagram}
+The Use Case Diagram represents the interaction of the users with the proposed system. The insurance officer verifies claims, while the data scientist trains the flood model offline.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+  \node[draw, thick, minimum width=6.6cm, minimum height=10.2cm] (b) at (0,0) {};
+  \node[font=\bfseries] at (0,4.75) {\projname{} System};
+  \node[uc] (u1) at (0,3.6) {Enter Claim Details};
+  \node[uc] (u2) at (0,2.3) {Mark Farm on Map};
+  \node[uc] (u3) at (0,1.0) {Verify Claim};
+  \node[uc] (u4) at (0,-0.3) {View Radar Evidence};
+  \node[uc] (u5) at (0,-1.6) {Download PDF Report};
+  \node[uc] (u6) at (0,-3.4) {Train Flood Model};
+  \actor{-5.2,1.3}{a1}{Insurance\\Officer}
+  \actor{5.2,-3.0}{a2}{Data\\Scientist}
+  \actor{5.2,1.6}{a3}{Planetary\\Computer}
+  \foreach \u in {u1,u2,u3,u4,u5} \draw (-4.8,1.2) -- (\u.west);
+  \draw (4.8,-3.1) -- (u6.east);
+  \draw (4.8,1.5) -- (u3.east);
+\end{tikzpicture}
+\caption{Use Case Diagram of \projname}
+\label{fig:usecase}
+\end{figure}
+
+\section{Sequence Diagram}
+The Sequence Diagram in Figure~\ref{fig:seq} shows the order of interactions when the officer verifies a claim.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\footnotesize]
+  \foreach \x/\n/\t in {0/o/Officer, 3/ui/Streamlit UI, 6.2/pc/Planetary Computer, 9.4/m/U-Net Model, 12.4/e/Claim Engine} {
+    \node[draw, minimum width=2.4cm, minimum height=0.7cm, font=\footnotesize] (\n) at (\x,0) {\t};
+    \draw[dashed] (\x,-0.35) -- (\x,-9.2);
+  }
+  \newcommand{\msg}[4]{\draw[arr] (#1,#3) -- node[above, font=\scriptsize] {#4} (#2,#3);}
+  \msg{0}{3}{-1.0}{Enter claim and farm}
+  \msg{0}{3}{-1.8}{Click Verify claim}
+  \msg{3}{6.2}{-2.6}{Search scenes (bbox, dates)}
+  \draw[arr, dashed] (6.2,-3.4) -- node[above, font=\scriptsize] {Before/after scenes} (3,-3.4);
+  \msg{3}{6.2}{-4.2}{Read VV, VH on farm grid}
+  \draw[arr, dashed] (6.2,-5.0) -- node[above, font=\scriptsize] {Radar arrays} (3,-5.0);
+  \msg{3}{9.4}{-5.8}{Normalised radar (before, after)}
+  \draw[arr, dashed] (9.4,-6.6) -- node[above, font=\scriptsize] {Water probabilities} (3,-6.6);
+  \msg{3}{12.4}{-7.4}{Claimed \%, flooded \%, coverage}
+  \draw[arr, dashed] (12.4,-8.2) -- node[above, font=\scriptsize] {Decision and payout} (3,-8.2);
+  \draw[arr, dashed] (3,-9.0) -- node[above, font=\scriptsize] {Result and PDF} (0,-9.0);
+\end{tikzpicture}
+\caption{Sequence Diagram of \projname}
+\label{fig:seq}
+\end{figure}
+
+\section{Activity Diagram of the Claim Decision}
+Figure~\ref{fig:activity} shows the decision rule applied to each claim, where $S$ is the newly flooded percentage of the farm, $c$ the fraction of the farm covered by radar data and $C$ the claimed loss percentage.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=0.55cm]
+  \node[term] (st) {Start};
+  \node[box, minimum width=6cm, below=of st] (cmp) {Compute flooded share $S$ and coverage $c$};
+  \node[dec, below=of cmp] (q1) {Coverage\\$c < 0.8$?};
+  \node[box, minimum width=6cm, below=0.7cm of q1] (gap) {Gap $g = C - S$};
+  \node[dec, below=of gap] (q2) {$g \le 15$?};
+  \node[dec, below=0.7cm of q2] (q3) {$g > 30$?};
+  \node[box, minimum width=3.4cm, text width=3.6cm, fill=yellow!25] (mr1) at ($(q1)+(4.6,0)$) {MANUAL REVIEW};
+  \node[box, minimum width=3.4cm, text width=3.6cm, fill=green!20] (ap) at ($(q2)+(4.6,0)$) {APPROVE\\payout $= A \cdot SI \cdot C/100$};
+  \node[box, minimum width=3.4cm, text width=3.6cm, fill=red!20] (fl) at ($(q3)+(4.6,0)$) {FLAG\\payout $= 0$};
+  \node[box, minimum width=3.4cm, below=0.7cm of q3, fill=yellow!25] (mr2) {MANUAL REVIEW};
+  \node[term, below=0.6cm of mr2] (en) {End};
+  \draw[arr] (st) -- (cmp); \draw[arr] (cmp) -- (q1);
+  \draw[arr] (q1) -- node[lab, above] {yes} (mr1);
+  \draw[arr] (q1) -- node[lab, right] {no} (gap);
+  \draw[arr] (gap) -- (q2);
+  \draw[arr] (q2) -- node[lab, above] {yes} (ap);
+  \draw[arr] (q2) -- node[lab, right] {no} (q3);
+  \draw[arr] (q3) -- node[lab, above] {yes} (fl);
+  \draw[arr] (q3) -- node[lab, right] {no} (mr2);
+  \draw[arr] (mr2) -- (en);
+  \draw[arr] (mr1.east) -- ++(0.5,0) |- (en.east);
+  \draw[thick] (ap.east) -- ++(0.5,0);
+  \draw[thick] (fl.east) -- ++(0.5,0);
+\end{tikzpicture}
+\caption{Activity Diagram of the Claim Decision}
+\label{fig:activity}
+\end{figure}
+
+\section{U-Net Model Architecture}
+The flood segmentation model is a U-Net \cite{unet}, an encoder--decoder convolutional network with skip connections (Figure~\ref{fig:unet}). The encoder has five levels with 32, 64, 128, 256 and 512 channels; each level applies two $3 \times 3$ convolutions with batch normalisation and ReLU, followed by $2 \times 2$ max-pooling. The decoder up-samples with transposed convolutions and joins the matching encoder features through skip connections, which keeps the fine detail needed to outline fields and river banks. A final $1 \times 1$ convolution gives one logit per pixel, and the sigmoid of the logit is the water probability. The model has about 7.8 million parameters; the radar-only version takes the VV and VH channels as input.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[blk/.style={draw, fill=blue!12, minimum width=1.5cm, align=center, font=\scriptsize},
+                    dblk/.style={draw, fill=orange!15, minimum width=1.5cm, align=center, font=\scriptsize}]
+  \node[font=\scriptsize, align=center] (in) at (0,1.2) {Input\\VV, VH\\$2 \times H \times W$};
+  \node[blk, minimum height=2.0cm] (e1) at (1.6,0) {32};
+  \node[blk, minimum height=1.6cm] (e2) at (3.0,-1.6) {64};
+  \node[blk, minimum height=1.25cm] (e3) at (4.4,-3.0) {128};
+  \node[blk, minimum height=0.95cm] (e4) at (5.8,-4.2) {256};
+  \node[blk, minimum height=0.75cm, fill=blue!25] (b) at (7.4,-5.2) {512\\bottleneck};
+  \node[dblk, minimum height=0.95cm] (d4) at (9.0,-4.2) {256};
+  \node[dblk, minimum height=1.25cm] (d3) at (10.4,-3.0) {128};
+  \node[dblk, minimum height=1.6cm] (d2) at (11.8,-1.6) {64};
+  \node[dblk, minimum height=2.0cm] (d1) at (13.2,0) {32};
+  \node[font=\scriptsize, align=center] (out) at (13.2,1.6) {$1 \times 1$ conv, sigmoid\\Water probability};
+  \draw[arr] (in) -- (e1);
+  \foreach \a/\b in {e1/e2, e2/e3, e3/e4, e4/b} \draw[arr, red!70!black] (\a.south) -- (\b.north west);
+  \foreach \a/\b in {b/d4, d4/d3, d3/d2, d2/d1} \draw[arr, green!50!black] (\a.north east) -- (\b.south);
+  \foreach \a/\b in {e1/d1, e2/d2, e3/d3, e4/d4} \draw[arr, dashed, gray] (\a.east) -- (\b.west);
+  \draw[arr] (d1) -- (out);
+  \node[font=\scriptsize, align=left, anchor=north west] at (0,-4.6) {\textcolor{red!70!black}{$\rightarrow$} max-pool $2\times2$\\\textcolor{green!50!black}{$\rightarrow$} up-convolution $2\times2$\\\textcolor{gray}{$\dashrightarrow$} skip connection\\Each block: 2 $\times$ (conv $3\times3$, BN, ReLU)};
+\end{tikzpicture}
+\caption{U-Net Architecture used for Flood Segmentation}
+\label{fig:unet}
+\end{figure}
+
+\section{Mathematical Model}
+The main computations of the system are summarised below. The Sentinel-1 RTC product gives terrain-flattened backscatter $\gamma^0$, which is converted to $\sigma^0$ in decibels, the unit of the training data:
+\begin{equation}
+  \sigma^0_{dB} = 10 \log_{10}\left(0.8 \cdot \gamma^0\right)
+\end{equation}
+Each channel $x$ is clipped to the 1st and 99th percentiles $l, h$ of the training data and standardised with the training mean $\mu$ and standard deviation $s$:
+\begin{equation}
+  z = \frac{\mathrm{clip}(x, l, h) - \mu}{s}
+\end{equation}
+A pixel $i$ is water when the U-Net probability reaches the threshold $\tau$ chosen on the validation set ($\tau = 0.55$ for the radar-only model), and newly flooded when it is water after the event but not before:
+\begin{equation}
+  W_i = \mathbf{1}\left[\sigma\!\left(f_\theta(z)\right)_i \ge \tau\right], \qquad N_i = W_i^{after} \wedge \neg W_i^{before}
+\end{equation}
+With $F$ the farm mask and $V$ the pixels where both images have data, the flooded share $S$ and the radar coverage $c$ of the farm are:
+\begin{equation}
+  S = 100 \cdot \frac{\sum_i N_i F_i V_i}{\sum_i F_i V_i}, \qquad c = \frac{\sum_i F_i V_i}{\sum_i F_i}
+\end{equation}
+For a claimed loss $C$, the decision $D$ and the payout $P$ of a farm of $A$ hectares with sum insured $SI$ per hectare are:
+\begin{equation}
+  D = \begin{cases}
+    \text{MANUAL REVIEW}, & c < 0.8 \\
+    \text{APPROVE}, & C - S \le 15 \\
+    \text{FLAG}, & C - S > 30 \\
+    \text{MANUAL REVIEW}, & \text{otherwise}
+  \end{cases}
+  \qquad
+  P = \begin{cases} A \cdot SI \cdot \dfrac{C}{100}, & D = \text{APPROVE} \\ 0, & \text{otherwise} \end{cases}
+\end{equation}
+The model is trained with binary cross-entropy plus the Dice loss \cite{vnet}, computed only over the set $L$ of labelled pixels, and evaluated with the Intersection over Union of the water class:
+\begin{equation}
+  \mathcal{L} = \mathrm{BCE}_L(p, y) + 1 - \frac{2\sum_{L} p_i y_i}{\sum_{L} p_i + \sum_{L} y_i}, \qquad \mathrm{IoU} = \frac{TP}{TP + FP + FN}
+\end{equation}
+
+\section{Modules of the System}
+The proposed system consists of the following modules:
+
+\subsection{Claim Input Module}
+This module lets the officer enter the farm location as a centre point or a polygon drawn on a satellite map, together with the farmer name, claim number, crop, sum insured per hectare, claimed loss and the before and after date ranges. The inputs are validated, for example the farm must be a single polygon and the before period must end before the after period starts.
+
+\subsection{Farm Grid Module}
+This module builds a 10\,m grid in the farm's UTM zone that covers the farm and 1\,km around it, rasterises the farm boundary onto the grid and computes the exact farm area with the shoelace formula. Areas larger than about 10\,km are rejected so that a single check stays fast.
+
+\subsection{Satellite Data Acquisition Module}
+This module searches the Sentinel-1 RTC collection on Microsoft Planetary Computer through its STAC interface and selects the first after-flood scene that has a before-flood scene from the same relative orbit, both covering at least 90\% of the farm. Only the part of each scene needed for the farm grid is read from the cloud-optimised files.
+
+\subsection{Pre-processing Module}
+This module converts the radar values to decibels and normalises them with the clipping limits, mean and standard deviation stored with the trained model, so that live images match the training data.
+
+\subsection{Flood Segmentation Module}
+This module runs the trained U-Net on the before and after images and returns the water probability of every pixel. The model file is checked when it is loaded: it must be the radar-only model trained on decibel values.
+
+\subsection{Change Detection Module}
+This module keeps only the pixels that are water after the event and were not water before, so that rivers, ponds and reservoirs are not counted as a loss.
+
+\subsection{Claim Decision Module}
+This module computes the newly flooded share of the farm and the radar coverage, applies the decision rule and calculates the payout of approved claims.
+
+\subsection{Report Generation Module}
+This module shows the decision, its reason and the key figures in the application, draws the before and after radar images, the water probability and the new-flood map with the farm outlined, and saves the same page as a PDF report.
+
+\subsection{Model Training Module}
+This module, a Kaggle notebook, loads the Sen1Floods11 data, checks the data quality, trains and compares the models, evaluates them on the test set and on Indian images, simulates claims and saves the trained models.
+
+\section{Working of the System}
+The officer opens the web application, enters the coordinates of the farm or draws its boundary, and fills in the claim details. When the officer clicks \textit{Verify claim}, the system builds the farm grid, finds a pair of Sentinel-1 scenes from before and after the flood, and reads the radar values of the farm and its surroundings. The radar data is normalised and passed to the U-Net, which maps the water in both images. The system then counts the pixels of the farm that became water, computes the flooded share and the radar coverage, and applies the decision rule. Within seconds to about two minutes, depending on the download speed, the officer sees the decision, the payout and the radar evidence, and can download them as a PDF report.
+
+\section{Algorithm}
+\begin{enumerate}
+  \item Start.
+  \item Load the trained radar-only U-Net and its normalisation statistics.
+  \item Read the farm boundary (or centre point) and the claim details.
+  \item Build a 10\,m UTM grid around the farm and compute the farm mask and area.
+  \item Search Sentinel-1 RTC scenes for the before and after date ranges.
+  \item Select the first after scene that has a before scene from the same orbit, both covering the farm.
+  \item Read VV and VH of both scenes on the farm grid and convert them to decibels.
+  \item Normalise the radar data with the training statistics.
+  \item Compute the water probability of both images with the U-Net and apply the threshold $\tau$.
+  \item Mark pixels that are water after the event but not before as newly flooded.
+  \item Compute the flooded share $S$ and the radar coverage $c$ of the farm.
+  \item If $c < 0.8$, decide MANUAL REVIEW; else if $C - S \le 15$, decide APPROVE and compute the payout; else if $C - S > 30$, decide FLAG; otherwise decide MANUAL REVIEW.
+  \item Display the decision with the radar evidence and generate the PDF report.
+  \item Stop.
+\end{enumerate}
+
+\section{Conclusion}
+This chapter explained the architecture, data flow, use cases, sequence of operations, decision rule, model and modules of the proposed system. The U-Net flood segmentation model, combined with before/after change detection, turns free Sentinel-1 images into an objective, explainable decision for each flood claim.
+
+\chapter{Implementation and Results}
+
+\section{Introduction}
+This chapter describes the implementation of the proposed system: the dataset, the training of the flood-mapping models, their evaluation, the simulation of insurance claims, a case study on a real flood in Maharashtra, the web application and its testing.
+
+\section{Dataset}
+The models were trained on the 8-channel version of Sen1Floods11 published on Kaggle \cite{kaggle}. For each chip it stacks Sentinel-1 VV and VH, four Sentinel-2 optical bands, elevation and 7-day CHIRPS rainfall \cite{chirps}. Table~\ref{tab:data} summarises the data. Every pixel is labelled water, dry or unlabelled (clouds or unclear areas); unlabelled pixels are ignored in training and scoring rather than treated as dry. Before training, the band order was checked against the data: the radar bands were identified as the only bands with negative (decibel) values, because the order in the files differs from the dataset description.
+
+\begin{table}[H]
+\centering
+\caption{Dataset Summary}
+\label{tab:data}
+\begin{tabular}{|l|l|}
+\hline
+\textbf{Property} & \textbf{Value} \\ \hline
+Hand-labelled chips & 446 chips of $512 \times 512$ pixels at 10\,m \\ \hline
+Split (provided with the dataset) & 312 training, 67 validation, 67 test \\ \hline
+Chips from India & 68 (9 in the test set) \\ \hline
+Flood events & 11 events in 11 countries \\ \hline
+Channels & VV, VH, 4 Sentinel-2 bands, elevation, rainfall \\ \hline
+Labels & water, dry, unlabelled (ignored) \\ \hline
+\end{tabular}
+\end{table}
+
+\section{Model Training}
+The U-Net was implemented in PyTorch \cite{pytorch} and trained on a free Kaggle NVIDIA T4 GPU with the settings in Table~\ref{tab:train}. Four input combinations were compared: radar only (S1), optical only (S2), both (S1+S2) and all channels including elevation and rainfall (ALL). The Otsu threshold \cite{otsu}, computed on the training radar images, served as the classical baseline. For each model the decision threshold was chosen on the validation set. Figure~\ref{fig:curves} shows the training loss and validation IoU.
+
+\begin{table}[H]
+\centering
+\caption{Training Settings}
+\label{tab:train}
+\begin{tabular}{|l|l|}
+\hline
+\textbf{Setting} & \textbf{Value} \\ \hline
+Architecture & U-Net, 5 levels, 32 base channels (7.8 M parameters) \\ \hline
+Loss & Masked binary cross-entropy + Dice \\ \hline
+Optimiser & AdamW \cite{adamw}, learning rate $10^{-3}$, weight decay $10^{-4}$ \\ \hline
+Schedule & One-cycle learning rate \\ \hline
+Input & Random $256 \times 256$ crops, batch size 16 \\ \hline
+Epochs & At most 60, early stopping after 15 without improvement \\ \hline
+Hardware & Kaggle NVIDIA T4 GPU, mixed precision \\ \hline
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/training_curves.png}
+\caption{Training Loss and Validation IoU of the Four Models}
+\label{fig:curves}
+\end{figure}
+
+\section{Flood-Mapping Results}
+Table~\ref{tab:results} and Figure~\ref{fig:iou} show the results on the 67 test chips. The radar-only U-Net more than doubled the IoU of the Otsu threshold (0.637 against 0.273). The threshold found much of the water (recall 0.624) but also called many dark dry areas water (precision 0.326). Optical bands gave a higher IoU (0.755) and radar and optical together the highest (0.770). Elevation and rainfall did not improve the result further. Because optical images are blocked by clouds during the monsoon floods that cause most claims, the claim verifier uses the radar-only model. On the Indian test chips it reached an IoU of 0.633, close to its overall result.
+
+\begin{table}[H]
+\centering
+\caption{Flood-Mapping Results on the Test Set}
+\label{tab:results}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|l|l|c|c|c|c|c|c|}
+\hline
+\textbf{Model} & \textbf{Inputs} & \textbf{Thr.} & \textbf{IoU} & \textbf{F1} & \textbf{Prec.} & \textbf{Recall} & \textbf{India IoU} \\ \hline
+Otsu threshold & VV & $-12.98$ dB & 0.273 & 0.429 & 0.326 & 0.624 & 0.518 \\ \hline
+U-Net S1 & VV, VH & 0.55 & 0.637 & 0.778 & 0.796 & 0.761 & 0.633 \\ \hline
+U-Net S2 & optical & 0.50 & 0.755 & 0.860 & 0.842 & 0.879 & 0.735 \\ \hline
+U-Net S1+S2 & radar + optical & 0.50 & \textbf{0.770} & \textbf{0.870} & 0.866 & 0.875 & 0.754 \\ \hline
+U-Net ALL & + DEM, rainfall & 0.45 & 0.754 & 0.859 & 0.846 & 0.873 & \textbf{0.754} \\ \hline
+\end{tabular}}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/results_iou.png}
+\caption{Flood-Mapping Accuracy (IoU) on All Test Chips and on Indian Test Chips}
+\label{fig:iou}
+\end{figure}
+
+Figure~\ref{fig:india} compares the predictions of the radar-only and the radar + optical models with the expert labels on four Indian test chips. Both models map large water bodies well. The radar-only model misses some shallow or vegetated flood water (orange) and, in the last example, marks a strip at the edge of the radar scene as water (red), which shows why the system checks that the radar covers the farm.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/predictions_india.png}
+\caption{Predictions on Indian Test Chips (blue: water found, red: false alarm, orange: missed water, grey: no label)}
+\label{fig:india}
+\end{figure}
+
+\section{Claim Verification on Simulated Claims}
+To measure the claim decisions, farms of 1 to 16\,ha were sampled from the test chips and claims were simulated from the expert labels: genuine claims close to the true flooded share, inflated claims 30 to 60 points above it, and fake claims of 40 to 100\% on farms that were not flooded. Each claim was decided with the radar-only U-Net. Table~\ref{tab:claims} and Figure~\ref{fig:claims} show the results.
+
+\begin{table}[H]
+\centering
+\caption{Decisions on 956 Simulated Claims (Radar-only U-Net)}
+\label{tab:claims}
+\begin{tabular}{|l|c|c|c|c|}
+\hline
+\textbf{Claim type} & \textbf{Claims} & \textbf{APPROVE} & \textbf{MANUAL REVIEW} & \textbf{FLAG} \\ \hline
+Genuine & 377 & \textbf{76.7\%} & 12.7\% & 10.6\% \\ \hline
+Inflated & 202 & 7.4\% & 13.4\% & \textbf{79.2\%} \\ \hline
+Fake & 377 & 1.1\% & 0.0\% & \textbf{98.9\%} \\ \hline
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/claim_verification.png}
+\caption{Simulated Claims: Claimed Loss against Satellite Estimate (left) and Decisions by Claim Type (right)}
+\label{fig:claims}
+\end{figure}
+
+Three of every four genuine claims were approved without a field visit, while almost all fake claims and four of five inflated claims were flagged. About one in ten genuine claims was also flagged, mostly where the model missed part of the water, which is why flagged claims are sent for inspection rather than rejected.
+
+\section{Case Study: Sina River Flood in Maharashtra}
+In late September 2025, heavy rainfall caused the Sina river to overflow in Solapur district, Maharashtra. Figure~\ref{fig:mohol} shows Sentinel-1 images of a 6\,km $\times$ 6\,km area in Mohol taluka from 6 September and 30 September 2025 (relative orbit 63), retrieved live from Microsoft Planetary Computer. The river, a thin dark line before the event, became a band of flood water several hundred metres wide across the surrounding farmland. Three sample claims were verified on the marked farms, with a sum insured of Rs 50,000 per hectare (Table~\ref{tab:mohol}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_mohol.png}
+\caption{Sentinel-1 Images of the Sina River Flood in Mohol Taluka with the Three Test Farms}
+\label{fig:mohol}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Verification of Three Sample Claims, Mohol Taluka, September 2025}
+\label{tab:mohol}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|l|c|c|c|c|c|c|}
+\hline
+\textbf{Farm (4 ha)} & \textbf{Location} & \textbf{Claimed} & \textbf{Flooded $S$} & \textbf{Coverage} & \textbf{Decision} & \textbf{Payout} \\ \hline
+1. River bank & 17.7067 N, 75.7187 E & 90\% & 99.2\% & 100\% & APPROVE & Rs 1,78,898 \\ \hline
+2. Flood edge & 17.7106 N, 75.7246 E & 85\% & 61.4\% & 100\% & REVIEW & -- \\ \hline
+3. 2 km away & 17.6930 N, 75.7080 E & 70\% & 0.0\% & 100\% & FLAG & Rs 0 \\ \hline
+\end{tabular}}
+\end{table}
+
+The genuine claim on the flooded river bank was approved with its payout, the claim at the edge of the flood was 24 points above the satellite estimate and was sent for manual review, and the claim on a dry farm was flagged. Each verification, including the download of the radar data, took seconds on a laptop CPU, so only one of the three farms would need a field visit.
+
+\section{Web Application}
+The system is implemented as a Streamlit web application. Figure~\ref{fig:appin} shows the input screen with the farm on a satellite map and the claim form, and Figure~\ref{fig:appout} shows the result for farm 1 of the case study.
+
+\begin{figure}[H]
+\centering
+\fbox{\includegraphics[width=0.97\textwidth]{figures/app_input.png}}
+\caption{Application Input Screen: Farm Location and Claim Details}
+\label{fig:appin}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\fbox{\includegraphics[width=0.97\textwidth]{figures/app_result.png}}
+\caption{Application Result Screen: Decision, Key Figures and Report}
+\label{fig:appout}
+\end{figure}
+
+\section{Testing}
+The core functions are covered by automated tests that run without internet access, and the complete system was tested on real satellite data. Table~\ref{tab:tests} lists the test cases.
+
+\begin{table}[H]
+\centering
+\caption{Test Cases}
+\label{tab:tests}
+\small
+\begin{tabularx}{\textwidth}{|p{0.6cm}|X|X|p{1.4cm}|}
+\hline
+\textbf{No.} & \textbf{Test case} & \textbf{Expected result} & \textbf{Result} \\ \hline
+1 & Claim 60\%, satellite 55\%, coverage 95\% & APPROVE, payout Rs 60,000 for 2 ha at Rs 50,000/ha & Pass \\ \hline
+2 & Gap exactly 15 points / exactly 30 points & APPROVE / MANUAL REVIEW & Pass \\ \hline
+3 & Claim 90\%, satellite 20\% & FLAG, payout 0 & Pass \\ \hline
+4 & Radar covers 50\% of the farm & MANUAL REVIEW & Pass \\ \hline
+5 & 200\,m $\times$ 200\,m farm at 32.03 N, 75.05 E & UTM zone 43N, area 4.0\,ha, about 400 pixels & Pass \\ \hline
+6 & A point, a 40\,km area or a 4\,m farm as input & Rejected with a clear message & Pass \\ \hline
+7 & Radar input with missing pixels & Valid probabilities between 0 and 1 & Pass \\ \hline
+8 & Model trained before the band-order fix & Refused when loaded & Pass \\ \hline
+9 & Live check, Mohol farms 1--3 (Table~\ref{tab:mohol}) & APPROVE, MANUAL REVIEW, FLAG & Pass \\ \hline
+10 & Live check, Gurdaspur (Punjab), August 2025 & Farm newly flooded, claim approved & Pass \\ \hline
+\end{tabularx}
+\end{table}
+
+\section{Conclusion}
+The radar-only U-Net mapped flood water more than twice as accurately as the classical threshold, and the claim decisions separated genuine claims from inflated and fake ones in simulation. The case study showed that the system verifies real claims within seconds from free satellite data, and the automated tests confirm the claim rules and the input checks.
+
+\chapter{Conclusion and Future Scope}
+
+\section{Conclusion}
+This project developed \projname, a system that verifies farm-level crop insurance claims for flood damage from Sentinel-1 radar images. A U-Net trained on the Sen1Floods11 benchmark maps flood water from radar with an IoU of 0.637, more than twice that of the Otsu threshold, and before/after change detection counts only new flooding as a loss. On simulated claims the system approved 76.7\% of genuine claims while flagging 98.9\% of fake and 79.2\% of inflated claims, and on the September 2025 Sina river flood in Maharashtra it decided real claims within seconds. Because radar sees through monsoon clouds and the data is free, the system can make PMFBY claim settlement faster, more objective and less prone to fraud, while uncertain claims still go to field inspection.
+
+\section{Limitations}
+\begin{itemize}
+  \item The flooded share of a farm is used as a proxy for crop loss, although the actual loss also depends on the crop stage and on how long the water stays.
+  \item Pixels of 10\,m are coarse for very small farms.
+  \item Sentinel-1 passes every 6 to 12 days, so short floods may be missed.
+  \item Only 68 of the 446 training chips come from India.
+  \item Radar can miss water under dense crops and may confuse water with other smooth, dark surfaces.
+  \item The claims evaluated were simulated or sample claims, not real PMFBY claims.
+\end{itemize}
+
+\section{Future Scope}
+\begin{itemize}
+  \item Validate the system on real PMFBY claim records together with insurers.
+  \item Fine-tune the model on more Indian flood events and use the optical model when cloud-free images exist.
+  \item Estimate yield loss from flood duration and crop stage using a time series of images.
+  \item Use farm boundaries from digitised land records and verify the crop type from satellite data.
+  \item Extend the system to drought, hailstorm and other localized calamities.
+  \item Provide a mobile application for farmers to check the status of their claims.
+\end{itemize}
+
+% ───────────────────────────── references ─────────────────────────────
+\clearpage
+\addcontentsline{toc}{chapter}{References}
+\begin{thebibliography}{99}
+\setlength{\itemsep}{2pt}
+\bibitem{pmfby} Ministry of Agriculture \& Farmers Welfare, Government of India, ``Revamped Operational Guidelines: Pradhan Mantri Fasal Bima Yojana,'' 2020. [Online]. Available: https://pmfby.gov.in
+\bibitem{torres} R.\ Torres \textit{et al.}, ``GMES Sentinel-1 mission,'' \textit{Remote Sensing of Environment}, vol.\ 120, pp.\ 9--24, 2012, doi: 10.1016/j.rse.2011.05.028.
+\bibitem{drusch} M.\ Drusch \textit{et al.}, ``Sentinel-2: ESA's Optical High-Resolution Mission for GMES Operational Services,'' \textit{Remote Sensing of Environment}, vol.\ 120, pp.\ 25--36, 2012, doi: 10.1016/j.rse.2011.11.026.
+\bibitem{unet} O.\ Ronneberger, P.\ Fischer, and T.\ Brox, ``U-Net: Convolutional Networks for Biomedical Image Segmentation,'' in \textit{Proc.\ MICCAI}, LNCS vol.\ 9351, pp.\ 234--241, 2015, doi: 10.1007/978-3-319-24574-4\_28.
+\bibitem{sen1floods11} D.\ Bonafilia, B.\ Tellman, T.\ Anderson, and E.\ Issenberg, ``Sen1Floods11: A Georeferenced Dataset to Train and Test Deep Learning Flood Algorithms for Sentinel-1,'' in \textit{Proc.\ IEEE/CVF CVPR Workshops}, 2020, pp.\ 835--845, doi: 10.1109/CVPRW50498.2020.00113.
+\bibitem{nagendra} N.\ P.\ Nagendra, G.\ Narayanamurthy, R.\ Moser, E.\ Hartmann, and T.\ Sengupta, ``Technology Assessment Using Satellite Big Data Analytics for India's Agri-Insurance Sector,'' \textit{IEEE Transactions on Engineering Management}, vol.\ 70, no.\ 3, pp.\ 1099--1113, 2023, doi: 10.1109/TEM.2022.3159451.
+\bibitem{pc} Microsoft, ``Sentinel-1 Radiometrically Terrain Corrected (RTC),'' Microsoft Planetary Computer. [Online]. Available: https://planetarycomputer.microsoft.com/dataset/sentinel-1-rtc
+\bibitem{thomas} M.\ Thomas \textit{et al.}, ``A Framework to Assess Remote Sensing Algorithms for Satellite-Based Flood Index Insurance,'' \textit{IEEE Journal of Selected Topics in Applied Earth Observations and Remote Sensing}, vol.\ 16, pp.\ 2589--2604, 2023, doi: 10.1109/JSTARS.2023.3244098.
+\bibitem{heidler} K.\ Heidler and A.\ Fietzke, ``Remote Sensing for Assessing Drought Insurance Claims in Central Europe,'' in \textit{Proc.\ IEEE IGARSS}, 2019, pp.\ 7306--7309, doi: 10.1109/IGARSS.2019.8898926.
+\bibitem{roychowdhury} S.\ Roy Chowdhury, D.\ Mandal, A.\ Verma, G.\ Di Martino, and A.\ Bhattacharya, ``Flood Mapping Using Sentinel-1 Dual-Polarimetric SAR Data in Agricultural Landscapes,'' \textit{IEEE Journal of Selected Topics in Applied Earth Observations and Remote Sensing}, vol.\ 19, pp.\ 31049--31063, 2026, doi: 10.1109/JSTARS.2026.3732511.
+\bibitem{pytorch} A.\ Paszke \textit{et al.}, ``PyTorch: An Imperative Style, High-Performance Deep Learning Library,'' in \textit{Advances in Neural Information Processing Systems}, vol.\ 32, 2019.
+\bibitem{kaggle} ``SEN1FLOODS11 -- 8 Channel Remote Sensing Dataset,'' Kaggle. [Online]. Available: https://www.kaggle.com/datasets/oindrieelmondal/sen1floods11-8-channel-remote-sensing-dataset
+\bibitem{vnet} F.\ Milletari, N.\ Navab, and S.-A.\ Ahmadi, ``V-Net: Fully Convolutional Neural Networks for Volumetric Medical Image Segmentation,'' in \textit{Proc.\ 3DV}, 2016, pp.\ 565--571, doi: 10.1109/3DV.2016.79.
+\bibitem{chirps} C.\ Funk \textit{et al.}, ``The climate hazards infrared precipitation with stations -- a new environmental record for monitoring extremes,'' \textit{Scientific Data}, vol.\ 2, 150066, 2015, doi: 10.1038/sdata.2015.66.
+\bibitem{otsu} N.\ Otsu, ``A Threshold Selection Method from Gray-Level Histograms,'' \textit{IEEE Transactions on Systems, Man, and Cybernetics}, vol.\ 9, no.\ 1, pp.\ 62--66, 1979, doi: 10.1109/TSMC.1979.4310076.
+\bibitem{adamw} I.\ Loshchilov and F.\ Hutter, ``Decoupled Weight Decay Regularization,'' in \textit{Proc.\ ICLR}, 2019.
+\end{thebibliography}
+
+\end{document}
